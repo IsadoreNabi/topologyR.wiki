@@ -420,17 +420,22 @@ Contributions are welcome (bug fixes, docs, new heuristics/visualizations, perfo
 
 If you use topologyR in your research/software, please cite the repository release. Example (BibTeX):
 
-bibtex
+```bibtex
 @software{gomez2025topologyR,
-  author = {Gómez Julián, José Mauricio},
-  title  = {topologyR: Topological Connectivity Analysis for Numeric Data},
-  year   = {2025},
-  url    = {https://github.com/IsadoreNabi/topologyR}
+  author   = {Gómez Julián, José Mauricio},
+  title    = {{topologyR}: Topological Connectivity Analysis for Numeric Data},
+  year     = {2025},
+  version  = {0.1.0},
+  url      = {https://github.com/IsadoreNabi/topologyR},
+  urldate  = {2025-09-17}
 }
+```
 
-## 14. License
+## 14. License and Author
 
-MIT License — see LICENSE in the repository. ## Author **José Mauricio Gómez Julián** 2025
+**LICENSE:** MIT License — see LICENSE in the repository.
+
+**AUTHOR:** José Mauricio Gómez Julián.
 
 ## 15. Roadmap & Quality Assurance
 
