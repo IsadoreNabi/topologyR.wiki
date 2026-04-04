@@ -1,11 +1,11 @@
 # Overview
 
-`topologyR` is an R package for constructing and analyzing **topological structures** from numeric data (with emphasis on time series) and assessing their **connectivity**. The package builds topological spaces from graphs following Nada et al. (2018), with parameter-free visibility graph construction for time series following Lacasa et al. (2008) and Luque et al. (2009), and determines exact topological connectivity via the specialization preorder (McCord, 1966; Stong, 1966). Version 0.2.0 adds **directed visibility graphs**, **bitopological analysis** (Kelly, 1963) for temporal irreversibility, and **Alexandrov topology** from reachability preorders. It targets research and applied analysis where structure among observations matters (e.g., economic cycles, sensor signals, biological sequences).
+`topologyR` is an R package for constructing and analyzing **topological structures** from numeric data (with emphasis on time series) and assessing their **connectivity**. The package builds topological spaces from graphs following Nada et al. (2018), with parameter-free visibility graph construction for time series following Lacasa et al. (2008) and Luque et al. (2009), and determines exact topological connectivity via the specialization preorder (McCord, 1966; Stong, 1966). Version 0.2.0 adds **directed visibility graphs**, **bitopological analysis** (Kelly, 1963) for temporal irreversibility, and **Alexandrov topology** from reachability preorders. It targets research and applied analysis where structure among observations matters (*e.g.*, economic cycles, sensor signals, biological sequences).
 
 > **Value Proposition.** *topologyR* provides a reproducible, topology-first workflow to decide whether a numeric time series should be modeled with **global continuous** methods or **segmented/discontinuous** methods.
 
 > **Decision Rule (Topological Guardrail).**
-> -- If the induced topology is **connected**, global continuous methods (e.g., splines/kriging) are **supported**.
+> -- If the induced topology is **connected**, global continuous methods (*e.g.*, splines/kriging) are **supported**.
 > -- If it is **disconnected**, global continuity is **not supported**; segment-wise imputation/modeling is required, guided by the exact connected components identified by the specialization preorder.
 
 ### Key Features (v0.2.0)
@@ -201,7 +201,7 @@ The difference $|\mathcal{B}_{\text{Nada}}| - |\mathcal{B}_A|$ quantifies how mu
 The pair $(X, \tau^+, \tau^-)$ forms a **bitopological space**. The divergence between $\tau^+$ and $\tau^-$ quantifies temporal irreversibility:
 
 - In a **reversible** process (symmetric dynamics), $\tau^+ \cong \tau^-$: similar component counts, base sizes, and connectivity.
-- In an **irreversible** process (e.g., asymmetric business cycles with gradual expansions and abrupt contractions), $\tau^+$ and $\tau^-$ diverge.
+- In an **irreversible** process (*e.g.*, asymmetric business cycles with gradual expansions and abrupt contractions), $\tau^+$ and $\tau^-$ diverge.
 
 ### Irreversibility Indices
 
@@ -620,7 +620,7 @@ If you use `topologyR` in your research/software, please cite the repository rel
 - Adapters to TDAstats/GUDHI for hybrid workflows (topologyR as pre-test, persistent homology for multi-scale analysis).
 - Additional graph construction methods (weighted visibility graphs).
 - Segment-wise analysis helpers (automatic imputation per connected component).
-- Higher-order bitopological invariants (e.g., separation axioms beyond pairwise connectedness).
+- Higher-order bitopological invariants (*e.g.*, separation axioms beyond pairwise connectedness).
 - `pkgdown` site.
 
 ## Quality Assurance
