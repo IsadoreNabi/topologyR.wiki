@@ -10,12 +10,12 @@
 
 ### Key Features (v0.2.0)
 
-- **Parameter-free graph construction** from time series via Horizontal Visibility Graphs (HVG, $O(n)$) and Natural Visibility Graphs (NVG, $O(n \log n)$).
+- **Parameter-free graph construction** from time series via Horizontal Visibility Graphs (HVG, $\mathcal{O}(n)$) and Natural Visibility Graphs (NVG, $\mathcal{O}(n \log n)$).
 - **Directed visibility graphs** with `directed = TRUE`: forward (`out_adjacency`) and backward (`in_adjacency`) directed adjacency lists for constructing bitopological spaces.
 - **Exact topology generation** via fixed-point closure under intersections (subbase $\to$ base) and unions (base $\to$ topology), using wavefront propagation with closed neighborhoods $N[v]$ (Nada et al., 2018).
 - **Bitopological analysis** (Kelly, 1963): forward topology $\tau^+$ and backward topology $\tau^-$ from directed neighborhoods, with irreversibility indices and pairwise connectedness.
-- **Alexandrov topology** $\tau_A$ from reachability preorders on the directed DAG, computed via bitset propagation in $O(nm/64)$.
-- **Resolution hierarchy**: $\tau_A \subseteq \tau^+_{\text{Nada}}$ always holds; the difference $|\mathcal{B}_{\text{Nada}}| - |\mathcal{B}_A|$ quantifies additional topological information captured by the Nada intersection/union closure.
+- **Alexandrov topology** $\tau _ {A}$ from reachability preorders on the directed DAG, computed via bitset propagation in $\mathcal{O}\left(\dfrac{n \cdot m}{64}\right)$.
+- **Resolution hierarchy**: $\tau _ {A} \subseteq \tau^+ _ {\text{Nada}}$ always holds; the difference $\left\vert \mathcal{B} _ {\text{Nada}} \right\vert - \left\vert \mathcal{B} _ {A} \right\vert$ quantifies additional topological information captured by the Nada intersection/union closure.
 - **Exact topological connectivity** via the specialization preorder (McCord, 1966; Stong, 1966), computed from the base alone without requiring topology enumeration.
 - **High-performance C++ backend** via Rcpp with shared bitset infrastructure (`bitset_ops.h`), compile-time template dispatch for $n \leq 192$, and OpenMP support.
 - **Arbitrary sample size** ($n = 1$ to $n > 10{,}000$).
