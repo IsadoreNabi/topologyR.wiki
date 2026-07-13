@@ -10,7 +10,7 @@
 
 ### Key Features (v0.2.0)
 
-- **Parameter-free graph construction** from time series via Horizontal Visibility Graphs (HVG, $\mathcal{O}(n)$) and Natural Visibility Graphs (NVG, $\mathcal{O}(n \log n)$).
+- **Parameter-free graph construction** from time series via Horizontal Visibility Graphs (HVG, $$\mathcal{O}(n)$$) and Natural Visibility Graphs (NVG, $\mathcal{O}(n \log n)$).
 - **Directed visibility graphs** with `directed = TRUE`: forward (`out_adjacency`) and backward (`in_adjacency`) directed adjacency lists for constructing bitopological spaces.
 - **Exact topology generation** via fixed-point closure under intersections (subbase $\to$ base) and unions (base $\to$ topology), using wavefront propagation with closed neighborhoods $N[v]$ (Nada et al., 2018).
 - **Bitopological analysis** (Kelly, 1963): forward topology $\tau^+$ and backward topology $\tau^-$ from directed neighborhoods, with irreversibility indices and pairwise connectedness.
