@@ -1,6 +1,6 @@
 # Overview
 
-`topologyR` is an R package for constructing and analyzing **topological structures** from numeric data (with emphasis on time series) and assessing their **connectivity**. The package builds topological spaces from graphs following Nada et al. (2018), with parameter-free visibility graph construction for time series following Lacasa et al. (2008) and Luque et al. (2009), and determines exact topological connectivity via the specialization preorder (McCord, 1966; Stong, 1966). Version 0.2.0 adds **directed visibility graphs**, **bitopological analysis** (Kelly, 1963) for temporal irreversibility, and **Alexandrov topology** from reachability preorders. It targets research and applied analysis where structure among observations matters (*e.g.*, economic cycles, sensor signals, biological sequences).
+`topologyR` is an R package for constructing and analyzing **topological structures** from numeric data (with emphasis on time series) and assessing their **connectivity**. The package builds topological spaces from graphs following Nada et al. (2018), with parameter-free visibility graph construction for time series following Lacasa et al. (2008) and Luque et al. (2009), and determines exact topological connectivity via the specialization preorder (McCord, 1966; Stong, 1966). Version 0.2.0 adds **directed visibility graphs**, **bitopological analysis** (Kelly, 1963) for temporal irreversibility, and **Alexandrov topology** from reachability preorders. Version 0.3.0 generalizes the Alexandrov construction to **arbitrary digraphs** (cycles included, via Tarjan condensation), retires the identically-null base-asymmetry index (a theorem of the construction, not a measurement), and documents where each invariant is informative. It targets research and applied analysis where structure among observations matters (*e.g.*, economic cycles, sensor signals, biological sequences).
 
 > **Value Proposition.** *topologyR* provides a reproducible, topology-first workflow to decide whether a numeric time series should be modeled with **global continuous** methods or **segmented/discontinuous** methods.
 
@@ -22,6 +22,12 @@
 - **Safety limits** (`max_base_sets`, `max_open_sets`) with informative termination and completeness indicators.
 - **Legacy threshold-based functions** retained for comparison and backward compatibility.
 - **CRAN-compliant** architecture.
+
+### What changed in v0.3.0
+
+- **`generate_alexandrov_topology()` accepts any digraph and reports which case it got.** Up to 0.2.0 the propagation assumed -- without checking -- that every edge goes from a lower to a higher vertex index (what visibility graphs produce). On any other input it returned a valid-looking and *wrong* topology, silently. The construction now handles three regimes: index-ordered DAG (the original engine, verified bit-identical against stored 0.2.0 goldens), DAG in arbitrary vertex order (re-indexed along a topological order), and digraphs with directed cycles (computed on the Tarjan condensation and expanded back -- a bijection on open sets, so every reported field transfers exactly). New result fields `input_index_ordered`, `input_acyclic` and `collapsed_classes` declare what happened; a new argument `expect = "index_ordered_dag"` turns the old implicit precondition into a verified contract that fails loudly, naming the offending edge.
+- **`irreversibility_base` was retired.** The normalized asymmetry of the two base sizes is **identically zero by a theorem**: the two base families are the intents and extents of the formal context of the visibility relation, and the Galois connection makes them equinumerous (Ganter & Wille, 1999; Birkhoff, 1940) -- for every digraph, not only visibility graphs. An identically null index does not measure. The two base sizes remain reported separately, and the theorem (with its proof sketch and the one exception: truncated closures, flagged by `base_complete = FALSE`) is on the manual page of `bitopology_invariants()`.
+- **The Alexandrov branch is documented as constant on visibility graphs.** Consecutive observations always see each other, so reachability is the total order and $\tau_A$ is the same chain of upsets $\{i, \dots, n\}$ for every series: `alexandrov_base_size` $= n$, `alexandrov_components` $= 1$, and the resolution-gain fields reduce to $|\mathcal{B}| - n$. These fields are genuinely informative for *general* digraphs; for visibility graphs they are properties of the graph class, not of the series. Callers that consume only the Nada side can pass `alexandrov = FALSE`.
 
 
 # The Problem
@@ -183,7 +189,9 @@ Passing `in_adjacency` to `generate_topology()` produces the backward Nada topol
 
 ### Alexandrov Topology $\tau_A$
 
-The **Alexandrov topology** is the topology whose open sets are exactly the upsets of the reachability relation on the DAG. For each vertex $v$, its minimal open set is the set of all vertices reachable from $v$ via directed paths (including $v$ itself). These upsets are computed by reverse-order bitset propagation in $O(nm/64)$ time.
+The **Alexandrov topology** is the topology whose open sets are exactly the upsets of the reachability relation of the digraph. For each vertex $v$, its minimal open set is the set of all vertices reachable from $v$ via directed paths (including $v$ itself). For index-ordered DAGs (the visibility-graph case) these upsets are computed by reverse-order bitset propagation in $O(nm/64)$ time; since v0.3.0 arbitrary digraphs are handled by computing on the Tarjan condensation and expanding back (see *What changed in v0.3.0*).
+
+**Constancy on visibility graphs (v0.3.0, documented).** For any visibility graph the digraph contains every edge $i \to i+1$, reachability is the total order, and $\tau_A$ is the same chain of upsets for *every* series. The Alexandrov branch is informative for general digraphs; on visibility graphs it is a property of the graph class.
 
 **Key theorem** (proven for the implementation): the upsets of a relation $R$ and its transitive closure $R^*$ are identical. This means using the direct preorder (without explicit transitive closure) produces exactly the same Alexandrov topology as the full reachability relation.
 
@@ -207,9 +215,10 @@ The pair $(X, \tau^+, \tau^-)$ forms a **bitopological space**. The divergence b
 
 | Index | Formula | Interpretation |
 |:------|:--------|:---------------|
-| Component irreversibility | $\dfrac{\left\vert C^+ - C^- \right\vert}{\max(C^+, C^-)}$ | 0 = same component counts; 1 = maximally asymmetric |
-| Base irreversibility | $\dfrac{\left\vert B^+ - B^- \right\vert}{\max(B^+, B^-)}$ | 0 = same topological fineness; 1 = maximally asymmetric |
+| Component irreversibility | $\dfrac{\left\vert C^+ - C^- \right\vert}{\max(C^+, C^-)}$ | 0 = same component counts; 1 = maximally asymmetric. A *coarse* reading: two partitions can differ while their counts agree. |
 | Asymmetry direction | $C^- - C^+$ | Positive: $\tau^+$ more connected (fewer components) |
+
+> **Why there is no base-size index (v0.3.0).** The base irreversibility of earlier versions, $\left\vert B^+ - B^- \right\vert / \max(B^+, B^-)$, is **identically zero by a theorem**: $\{N^+[v]\}$ and $\{N^-[v]\}$ are the rows and columns of the reflexive closure of the visibility relation, their non-empty intersection families are the intents and extents of that formal context, and the Galois connection makes those equinumerous (Ganter & Wille, 1999; Birkhoff, 1940). The result holds for *any* binary relation. The two base sizes are still reported -- each is informative on its own -- but their normalized difference measures nothing, so it is no longer offered as an instrument. The only exception is a truncated closure (`base_complete = FALSE`), where the reported sizes are not comparable.
 
 ### Irreversibility Prediction
 
@@ -351,11 +360,20 @@ Two observations are connected if every intermediate point lies below the line o
 
 | Parameter | Default | Description |
 |:----------|:--------|:------------|
-| `out_adjacency` | (required) | Forward adjacency list from directed visibility graph |
+| `out_adjacency` | (required) | Successor adjacency list. Any digraph (v0.3.0); typically a directed visibility graph. |
 | `n_elements` | (required) | Number of elements |
 | `max_open_sets` | 0 | Safety limit for topology enumeration. 0 = skip. |
 | `check_connected` | `TRUE` | Compute exact connectivity |
 | `verify_axioms` | `FALSE` | Verify topology axioms |
+| `expect` | `"any"` | v0.3.0. `"any"` dispatches to the right regime; `"index_ordered_dag"` *verifies* the strict visibility contract ($O(m)$) and errors, naming the offending edge, if it does not hold. |
+
+**Additional return fields of `generate_alexandrov_topology` (v0.3.0):**
+
+| Field | Type | Description |
+|:------|:-----|:------------|
+| `input_index_ordered` | logical | Every edge went from a lower to a higher index (the strict visibility case; bit-identical to 0.2.0). |
+| `input_acyclic` | logical | The input had no directed cycle. |
+| `collapsed_classes` | list | Non-trivial strongly connected components: classes of topologically indistinguishable vertices. `list()` when none. A finding about the system, not an error. |
 
 **Parameters of `generate_bitopology`:**
 
@@ -388,8 +406,7 @@ Two observations are connected if every intermediate point lies below the line o
 | `backward_connected` | logical | Whether $\tau^-$ is connected |
 | `forward_base_size` | integer | Base elements in $\tau^+$ |
 | `backward_base_size` | integer | Base elements in $\tau^-$ |
-| `irreversibility_components` | numeric | $\dfrac{\left\vert C^+ - C^- \right\vert}{\max(C^+, C^-)}$ |
-| `irreversibility_base` | numeric | $\dfrac{\left\vert B^+ - B^- \right\vert}{\max(B^+, B^-)}$ |
+| `irreversibility_components` | numeric | $\dfrac{\left\vert C^+ - C^- \right\vert}{\max(C^+, C^-)}$ (coarse count comparison) |
 | `asymmetry_direction` | integer | $C^- - C^+$ (positive = forward more connected) |
 | `pairwise` | list | Pairwise connectedness (Kelly, 1963). Requires enumeration. |
 | `resolution` | list or NULL | Alexandrov vs Nada comparison (if $\tau_A$ provided) |
@@ -498,7 +515,7 @@ if (topo$connected) {
 - **Component membership**: which observations belong to which regime.
 - **Topology size** (`n_open_sets`): total number of open sets (if enumerated).
 - **Axiom verification** (`axioms_ok`): independent check that the generated topology satisfies the axioms.
-- **Irreversibility indices** (v0.2.0): component-based and base-based asymmetry between $\tau^+$ and $\tau^-$.
+- **Irreversibility index** (v0.2.0; base-based variant retired in v0.3.0 by theorem): component-count asymmetry between $\tau^+$ and $\tau^-$.
 - **Asymmetry direction** (v0.2.0): sign indicates whether forward or backward is more connected.
 - **Resolution gain** (v0.2.0): $|\mathcal{B}_{\text{Nada}}| - |\mathcal{B}_A|$, how much the Nada closure adds beyond Alexandrov.
 - **Pairwise connectedness** (v0.2.0): Kelly (1963) bitopological connectedness (requires enumeration).
@@ -599,7 +616,7 @@ If you use `topologyR` in your research/software, please cite the repository rel
   author   = {Gómez Julián, José Mauricio},
   title    = {{topologyR}: Topological Connectivity Analysis for Numeric Data},
   year     = {2025},
-  version  = {0.2.0},
+  version  = {0.3.0},
   url      = {https://github.com/IsadoreNabi/topologyR},
   urldate  = {2025-04-04}
 }
@@ -625,9 +642,9 @@ If you use `topologyR` in your research/software, please cite the repository rel
 
 ## Quality Assurance
 
-- 68 `testthat` unit tests covering visibility graphs, topology generation, connectivity, threshold functions, directed topology, Alexandrov topology, bitopological analysis, and input validation.
-- `R CMD check --as-cran`: 0 errors, 0 warnings, 0 notes.
-- C++17 with Rtools45 (GCC 14.3.0) on Windows; CRAN-compliant Makevars.
+- `testthat` suite with 1,465 assertions covering visibility graphs, topology generation, connectivity, threshold functions, directed topology, Alexandrov topology, bitopological analysis, and input validation -- including (v0.3.0) three gate batteries with referents external to the engine: stored 0.2.0 goldens on 64 real visibility graphs (bit identity of the strict regime), a pure-R Warshall closure (permuted DAGs and cyclic digraphs, where the tests also demonstrate the raw pre-0.3.0 motor disagreeing with the truth), and hand-built condensations; plus property tests for the intents-extents theorem and the Alexandrov chain constancy.
+- `R CMD check --as-cran` (v0.3.0, Fedora 44, R 4.6): 0 errors, 0 warnings; one NOTE about non-portable compiler flags injected by the distribution's system toolchain, none of which is set by the package's Makevars.
+- C++17; CRAN-compliant Makevars (builds with Rtools/GCC on Windows and GCC on Linux).
 - Axiom verification available via `verify_axioms = TRUE`.
 
 
